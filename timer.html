@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer Application</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #history { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Timer Application</h1>
+    <div>
+        <h2 id="timerDisplay">00:00:00</h2>
+        <button id="startBtn">Start</button>
+        <button id="pauseBtn">Pause</button>
+        <button id="stopBtn">Stop</button>
+        <button id="resetBtn">Reset</button>
+    </div>
+    <div>
+        <input type="text" id="sessionName" placeholder="Enter session name">
+        <button id="saveSession">Save Session</button>
+    </div>
+    <div id="history"></div>
+    <button id="clearAll">Clear All</button>
+
+    <script>
+        let timer;
+        let seconds = 0;
+        let running = false;
+        let sessionHistory = [];
+
+        function updateTimerDisplay() {
+            const hours = String(Math.floor(seconds / 3600)).padStart(2, '0');
+            const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(seconds % 60).padStart(2, '0');
+            document.getElementById('timerDisplay').innerText = `${hours}:${minutes}:${secs}`;
+        }
+
+        document.getElementById('startBtn').onclick = () => {
+            if (!running) {
+                running = true;
+                timer = setInterval(() => {
+                    seconds++;
+                    updateTimerDisplay();
+                }, 1000);
+            }
+        };
+
+        document.getElementById('pauseBtn').onclick = () => {
+            running = false;
+            clearInterval(timer);
+        };
+
+        document.getElementById('stopBtn').onclick = () => {
+            running = false;
+            clearInterval(timer);
+            sessionHistory.push(`${document.getElementById('sessionName').value || 'Unnamed session'}: ${document.getElementById('timerDisplay').innerText}`);
+            document.getElementById('history').innerHTML = sessionHistory.map(session => `<div>${session}</div>`).join('');
+        };
+
+        document.getElementById('resetBtn').onclick = () => {
+            running = false;
+            clearInterval(timer);
+            seconds = 0;
+            updateTimerDisplay();
+        };
+
+        document.getElementById('clearAll').onclick = () => {
+            sessionHistory = [];
+            document.getElementById('history').innerHTML = '';
+        };
+
+        document.getElementById('saveSession').onclick = () => {
+            if (document.getElementById('sessionName').value) {
+                sessionHistory.push(`${document.getElementById('sessionName').value}: ${document.getElementById('timerDisplay').innerText}`);
+                document.getElementById('history').innerHTML = sessionHistory.map(session => `<div>${session}</div>`).join('');
+                document.getElementById('sessionName').value = '';
+            }
+        };
+    </script>
+</body>
+</html>
